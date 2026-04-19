@@ -6,8 +6,8 @@
  * He left a sticky note: "the slide-back thing is optional probably".
  * It is not optional. Good luck.
  *
- * @author (your name)
- * @version (a version number or a date)
+ * @author Kartik Jain
+ * @version 17/04/2026
  */
 public class Typist
 {
@@ -18,7 +18,12 @@ public class Typist
     // A third tracks HOW MANY turns of burnout remain (not just whether they are burnt out).
     // The remaining three should be fairly obvious.
 
-
+    private String name;
+    private char symbol;
+    private int progress;
+    private boolean burntOut;
+    private int burnoutTurns;
+    private double accuracy;
 
 
     // Constructor of class Typist
@@ -32,7 +37,17 @@ public class Typist
      */
     public Typist(char typistSymbol, String typistName, double typistAccuracy)
     {
-
+        if (typistAccuracy < 0.0 || typistAccuracy > 1.0) {
+            System.out.println("Accuracy of typist must be between 0.0 and 1.0");
+            throw new IllegalArgumentException("Accuracy of typist must be between 0.0 and 1.0");
+        } else {
+            name = typistName;
+            symbol = typistSymbol;
+            progress = 0;
+            burntOut = false;
+            burnoutTurns = 0;
+            accuracy = typistAccuracy;
+        }
     }
 
 
@@ -46,7 +61,13 @@ public class Typist
      */
     public void burnOut(int turns)
     {
-
+        if (turns <= 0) {
+            System.out.println("Burnout turns must be greater than zero.");
+        } else {
+            burntOut = true;
+            burnoutTurns = turns;
+        }
+        return;
     }
 
     /**
@@ -56,7 +77,13 @@ public class Typist
      */
     public void recoverFromBurnout()
     {
-
+        if (burntOut == true) {
+            burnoutTurns--;
+            if (burnoutTurns == 0) {
+                burntOut = false;
+            }
+        }
+        return;
     }
 
     /**
@@ -66,7 +93,7 @@ public class Typist
      */
     public double getAccuracy()
     {
-        return 0.0; // placeholder - replace with correct implementation
+        return accuracy;
     }
 
     /**
@@ -78,7 +105,7 @@ public class Typist
      */
     public int getProgress()
     {
-        return 0; // placeholder - replace with correct implementation
+        return progress;
     }
 
     /**
@@ -88,7 +115,7 @@ public class Typist
      */
     public String getName()
     {
-        return ""; // placeholder - replace with correct implementation
+        return name;
     }
 
     /**
@@ -98,7 +125,7 @@ public class Typist
      */
     public char getSymbol()
     {
-        return ' '; // placeholder - replace with correct implementation
+        return symbol;
     }
 
     /**
@@ -109,7 +136,7 @@ public class Typist
      */
     public int getBurnoutTurnsRemaining()
     {
-        return 0; // placeholder - replace with correct implementation
+        return burnoutTurns;
     }
 
     /**
@@ -118,7 +145,10 @@ public class Typist
      */
     public void resetToStart()
     {
-
+        progress = 0;
+        burntOut = false;
+        burnoutTurns = 0;
+        return;
     }
 
     /**
@@ -128,7 +158,7 @@ public class Typist
      */
     public boolean isBurntOut()
     {
-        return false; // placeholder - replace with correct implementation
+        return burntOut;
     }
 
     /**
@@ -137,7 +167,12 @@ public class Typist
      */
     public void typeCharacter()
     {
-
+        if (!burntOut) {
+            progress++;
+        } else {
+            System.out.println("Typist is currently burntout. Cannot type.");
+        }
+        return;
     }
 
     /**
@@ -148,7 +183,16 @@ public class Typist
      */
     public void slideBack(int amount)
     {
-
+        if (amount > 0) {
+            progress = progress - amount;
+            if (progress < 0)
+            {
+                progress = 0;
+            }
+        } else {
+            System.out.println("Slide back amount must be positive. (i.e. mistype should have been 1 or more characters.)");
+        }
+        return;
     }
 
     /**
@@ -159,7 +203,16 @@ public class Typist
      */
     public void setAccuracy(double newAccuracy)
     {
-
+        if (newAccuracy < 0.0) {
+            accuracy = 0.0;
+            System.out.println("Accuracy has set to the lower bound of 0.0");
+        } else if (newAccuracy > 1.0) {
+            accuracy = 1.0;
+            System.out.println("Accuracy has set to the upper bound of 1.0");
+        } else {
+            accuracy = newAccuracy;
+        }
+        return;
     }
 
     /**
@@ -169,7 +222,8 @@ public class Typist
      */
     public void setSymbol(char newSymbol)
     {
-
+        symbol = newSymbol;
+        return;
     }
 
 }
