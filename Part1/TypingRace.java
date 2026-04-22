@@ -15,9 +15,7 @@ import java.lang.Math;
 public class TypingRace
 {
     private int passageLength;   // Total characters in the passage to type
-    private Typist seat1Typist;
-    private Typist seat2Typist;
-    private Typist seat3Typist;
+    private Typist[] seats;
 
     // Accuracy thresholds for mistype and burnout events
     // (Ty tuned these values "by feel". They may need adjustment.)
@@ -47,69 +45,64 @@ public class TypingRace
     public TypingRace(int passageLength)
     {
         this.passageLength = passageLength;
-        seat1Typist = null;
-        seat2Typist = null;
-        seat3Typist = null;
+        seats = new Typist[3];
     }
 
     /**
-     * Seats a typist at the given seat number (1, 2, or 3).
+     * Seats a typist at the given seat number, if the seat exists in seats array.
      *
      * @param theTypist  the typist to seat
      * @param seatNumber the seat to place them in (1–3)
      */
     public void addTypist(Typist theTypist, int seatNumber)
     {
-        if (seatNumber == 1)
-        {
-            seat1Typist = theTypist;
+        for (int seat = 1; seat <= seats.length; seat++) {
+            if (seat == seatNumber) {
+                seats[seat-1] = theTypist;
+                return;
+            }
         }
-        else if (seatNumber == 2)
-        {
-            seat2Typist = theTypist;
-        }
-        else if (seatNumber == 3)
-        {
-            seat3Typist = theTypist;
-        }
-        else
-        {
-            System.out.println("Cannot seat typist at seat " + seatNumber + " — there is no such seat.");
-        }
+        
+        System.out.println("Cannot seat typist at seat " + seatNumber + " — there is no such seat.");
+        return;
     }
 
     /**
-     * Starts the typing race.
+     * Starts the typing race, only if all seats are occupied.
      * All typists are reset to the beginning, then the simulation runs
      * turn by turn until one typist completes the full passage.
      *
-     * Note from Ty: "I didn't bother printing the winner at the end,
-     * you can probably figure that out yourself."
      */
     public void startRace()
     {
         boolean finished = false;
         Typist winner = null;
 
-        // Reset all typists to the start of the passage
-        // (Ty was in a hurry here)
-        seat1Typist.resetToStart();
-        seat2Typist.resetToStart();
+        // Reset all typists to the start of the passage. If any seat is empty, exit method.
+        for (Typist seat : seats) {
+            if (seat == null) {
+                System.out.println("Not all " + seats.length + " seats have been occupied. Please fill all seats and then try again.");
+                return;
+            }
+            seat.resetToStart();
+        }
 
         while (!finished)
         {
             // Advance each typist by one turn
-            advanceTypist(seat1Typist);
-            advanceTypist(seat2Typist);
-            advanceTypist(seat3Typist);
+            for (Typist seat : seats) {
+                advanceTypist(seat);
+            }
 
             // Print the current state of the race
             printRace();
 
             // Check if any typist has finished the passage
-            if ( raceFinishedBy(seat1Typist) || raceFinishedBy(seat2Typist) || raceFinishedBy(seat3Typist) )
-            {
-                finished = true;
+            for (Typist seat : seats) {
+                if (raceFinishedBy(seat)) {
+                    finished = true;
+                    winner = seat;
+                }
             }
 
             // Wait 200ms between turns so the animation is visible
@@ -118,19 +111,7 @@ public class TypingRace
             } catch (Exception e) {}
         }
 
-        if (raceFinishedBy(seat1Typist))
-        {
-            winner = seat1Typist;
-        } else if (raceFinishedBy(seat2Typist))
-        {
-            winner = seat2Typist;
-        } else
-        {
-            winner = seat3Typist;
-        }
-
         printWinnerAndSetNewAccuracy(winner);
-
         return;
     }
 
@@ -202,24 +183,21 @@ public class TypingRace
      */
     private void printRace()
     {
-        System.out.print('\u000C'); // Clear terminal
+        System.out.print("\033[H\033[2J"); // Clear terminal
+        System.out.flush(); // Clear terminal
 
         System.out.println("  TYPING RACE — passage length: " + passageLength + " chars");
         multiplePrint('=', passageLength + 3);
         System.out.println();
 
-        printSeat(seat1Typist);
-        System.out.println();
-
-        printSeat(seat2Typist);
-        System.out.println();
-
-        printSeat(seat3Typist);
-        System.out.println();
+        for (Typist seat : seats) {
+            printSeat(seat);
+            System.out.println();
+        }
 
         multiplePrint('=', passageLength + 3);
         System.out.println();
-        System.out.println("  [zz] = burnt out    [<] = just mistyped");
+        System.out.println("  [~] = burnt out    [<] = just mistyped");
     }
 
     /**
