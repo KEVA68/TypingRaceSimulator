@@ -23,7 +23,19 @@ public class TypingRace
     // (Ty tuned these values "by feel". They may need adjustment.)
     private static final double MISTYPE_BASE_CHANCE = 0.3;
     private static final int    SLIDE_BACK_AMOUNT   = 2;
-    private static final int    BURNOUT_DURATION     = 3;
+    private static final int    BURNOUT_DURATION    = 3;
+    
+    /**
+     * Main method for testing purposes.
+     * 
+     */
+    public static void main(String[] args) {
+        TypingRace race = new TypingRace(40);
+        race.addTypist(new Typist('①', "TURBOFINGERS", 0.85), 1);
+        race.addTypist(new Typist('②', "QWERTY_QUEEN",  0.60), 2);
+        race.addTypist(new Typist('③', "HUNT_N_PECK",   0.30), 3);
+        race.startRace();
+    }
 
     /**
      * Constructor for objects of class TypingRace.
@@ -77,6 +89,7 @@ public class TypingRace
     public void startRace()
     {
         boolean finished = false;
+        Typist winner = null;
 
         // Reset all typists to the start of the passage
         // (Ty was in a hurry here)
@@ -105,7 +118,20 @@ public class TypingRace
             } catch (Exception e) {}
         }
 
-        // TODO (Task 2a): Print the winner's name here
+        if (raceFinishedBy(seat1Typist))
+        {
+            winner = seat1Typist;
+        } else if (raceFinishedBy(seat2Typist))
+        {
+            winner = seat2Typist;
+        } else
+        {
+            winner = seat3Typist;
+        }
+
+        printWinnerAndSetNewAccuracy(winner);
+
+        return;
     }
 
     /**
@@ -257,5 +283,19 @@ public class TypingRace
             System.out.print(aChar);
             i = i + 1;
         }
+    }
+
+    /**
+     * Print the winner's name here and their old and improved accuracy.
+     * Also set improved accuracy of the winner Typist, replacing old accuracy.
+     * 
+     * @param winner the Typist who won the race
+     */
+    private void printWinnerAndSetNewAccuracy(Typist winner) {
+        System.out.println("\nAnd the winner is... " + winner.getName() + "!");
+        double improvedAccuracy = winner.getAccuracy() + 0.02;
+        System.out.println("Final accuracy: " + improvedAccuracy + " (improved from " + winner.getAccuracy() + ")");
+        winner.setAccuracy(improvedAccuracy);
+        return;
     }
 }
