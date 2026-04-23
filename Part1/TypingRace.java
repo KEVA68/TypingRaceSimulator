@@ -22,6 +22,8 @@ public class TypingRace
     private static final double MISTYPE_BASE_CHANCE = 0.3;
     private static final int    SLIDE_BACK_AMOUNT   = 2;
     private static final int    BURNOUT_DURATION    = 3;
+    private static final double WINNER_ACCURACY_INCREASE = 0.02;
+    private static final double BURNOUT_ACCURACY_DECREASE = 0.005;
     
     /**
      * Main method for testing purposes.
@@ -50,6 +52,7 @@ public class TypingRace
 
     /**
      * Seats a typist at the given seat number, if the seat exists in seats array.
+     * And is not occupied.
      *
      * @param theTypist  the typist to seat
      * @param seatNumber the seat to place them in (1–3)
@@ -58,7 +61,11 @@ public class TypingRace
     {
         for (int seat = 1; seat <= seats.length; seat++) {
             if (seat == seatNumber) {
-                seats[seat-1] = theTypist;
+                if (seats[seat-1] == null) {
+                    seats[seat-1] = theTypist;
+                } else {
+                    System.out.println("Seat " + seatNumber + " is already occupied.");
+                }
                 return;
             }
         }
@@ -121,10 +128,12 @@ public class TypingRace
      * If the typist is burnt out, they recover one turn's worth and skip typing.
      * Otherwise:
      *   - They may type a character (advancing progress) based on their accuracy.
-     *   - They may mistype (sliding back) — the chance of a mistype should decrease
-     *     for more accurate typists.
      *   - They may burn out — more likely for very high-accuracy typists
      *     who are pushing themselves too hard.
+     *   - They may mistype (sliding back) — the chance of a mistype should decrease
+     *     for more accurate typists.
+     * 
+     * Mistype and burnout are mutually exclusive. If typist burns out, they cannot mistype.
      *
      * @param theTypist the typist to advance
      */
@@ -143,18 +152,23 @@ public class TypingRace
             theTypist.typeCharacter();
         }
 
-        // Mistype check — the probability should reflect the typist's accuracy
-        if (Math.random() < theTypist.getAccuracy() * MISTYPE_BASE_CHANCE)
-        {
-            theTypist.slideBack(SLIDE_BACK_AMOUNT);
-        }
-
         // Burnout check — pushing too hard increases burnout risk
         // (probability scales with accuracy squared, capped at ~0.05)
         if (Math.random() < 0.05 * theTypist.getAccuracy() * theTypist.getAccuracy())
         {
             theTypist.burnOut(BURNOUT_DURATION);
+            double reducedAccuracy = theTypist.getAccuracy() - BURNOUT_ACCURACY_DECREASE;
+            theTypist.setAccuracy(reducedAccuracy);
+            return; // Mistype cannot happen if burnout occurs.
         }
+
+        // Mistype check — the probability should reflect the typist's accuracy
+        if (Math.random() < (MISTYPE_BASE_CHANCE * (1.0 - theTypist.getAccuracy())))
+        {
+            theTypist.slideBack(SLIDE_BACK_AMOUNT);
+        }
+
+        return;
     }
 
     /**
@@ -165,15 +179,7 @@ public class TypingRace
      */
     private boolean raceFinishedBy(Typist theTypist)
     {
-        // Ty was confident this condition was correct
-        if (theTypist.getProgress() == passageLength)
-        {
-            return true;
-        }
-        else
-        {
-            return false;
-        }
+        return (theTypist.getProgress() >= passageLength);
     }
 
     /**
@@ -271,7 +277,7 @@ public class TypingRace
      */
     private void printWinnerAndSetNewAccuracy(Typist winner) {
         System.out.println("\nAnd the winner is... " + winner.getName() + "!");
-        double improvedAccuracy = winner.getAccuracy() + 0.02;
+        double improvedAccuracy = winner.getAccuracy() + WINNER_ACCURACY_INCREASE;
         System.out.println("Final accuracy: " + improvedAccuracy + " (improved from " + winner.getAccuracy() + ")");
         winner.setAccuracy(improvedAccuracy);
         return;
