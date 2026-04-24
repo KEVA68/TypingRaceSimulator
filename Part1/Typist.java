@@ -24,6 +24,7 @@ public class Typist
     private boolean burntOut;
     private int burnoutTurns;
     private double accuracy;
+    private boolean mistyped;
 
 
     // Constructor of class Typist
@@ -292,6 +293,27 @@ public class Typist
     {
         symbol = newSymbol;
         return;
+    }
+
+    /**
+     * Sets this typist's mistyped flag to whichever boolean value provided as an argument.
+     * 
+     * @param value the truth value representing if typist just mistyped
+     */
+    public void setMistyped(boolean value)
+    {
+        mistyped = value;
+        return;
+    }
+
+    /**
+     * Returns true if this typist just mistyped, false otherwise.
+     *
+     * @return true if just mistyped
+     */
+    public boolean justMistyped()
+    {
+        return mistyped;
     }
 
 }

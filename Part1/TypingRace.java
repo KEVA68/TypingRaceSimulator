@@ -166,6 +166,7 @@ public class TypingRace
         if (Math.random() < (MISTYPE_BASE_CHANCE * (1.0 - theTypist.getAccuracy())))
         {
             theTypist.slideBack(SLIDE_BACK_AMOUNT);
+            theTypist.setMistyped(true);
         }
 
         return;
@@ -235,6 +236,13 @@ public class TypingRace
             spacesAfter--; // symbol + ~ together take two characters
         }
 
+        // Append < if just mistyped so the state is visible without hiding identity.
+        if (theTypist.justMistyped())
+        {
+            System.out.print('<');
+            spacesAfter--; // symbol + < together take two characters
+        }
+
         multiplePrint(' ', spacesAfter);
         System.out.print('|');
         System.out.print(' ');
@@ -245,6 +253,13 @@ public class TypingRace
             System.out.print(theTypist.getName()
                 + " (Accuracy: " + theTypist.getAccuracy() + ")"
                 + " BURNT OUT (" + theTypist.getBurnoutTurnsRemaining() + " turns)");
+        }
+        else if (theTypist.justMistyped())
+        {
+            System.out.print(theTypist.getName()
+                + " (Accuracy: " + theTypist.getAccuracy() + ")"
+                + " ← just mistyped");
+            theTypist.setMistyped(false);
         }
         else
         {
