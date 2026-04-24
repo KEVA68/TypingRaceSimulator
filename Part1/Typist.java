@@ -1,22 +1,23 @@
 /**
- * Write a description of class Typist here.
+ * A typist who participates in a typing race.
+ * A typist has characteristics, represented by attributes.
+ * New typists can be defined with just a name, symbol and accuracy.
+ * Accuracy can only be between 0.0 and 1.0.
+ * 
+ * Main method only for testing purposes. Not involved in the normal operations of Typist and TypingRace.
+ * Do not run 'java Typist' if want to simulate a typing race. This is just a feeder class.
  *
- * Starter code generously abandoned by Ty Posaurus, your predecessor,
- * who typed with two fingers and considered that "good enough".
- * He left a sticky note: "the slide-back thing is optional probably".
- * It is not optional. Good luck.
  *
  * @author Kartik Jain
- * @version 17/04/2026
+ * @version 24/04/2026
  */
 public class Typist
 {
     // Fields of class Typist
-    // Hint: you will need six fields. Think carefully about their types.
     // One of them tracks how far along the passage the typist has reached.
     // Another tracks whether the typist is currently burnt out.
     // A third tracks HOW MANY turns of burnout remain (not just whether they are burnt out).
-    // The remaining three should be fairly obvious.
+    // The last one holds whether the typist just mistyped.
 
     private String name;
     private char symbol;
@@ -48,6 +49,7 @@ public class Typist
             burntOut = false;
             burnoutTurns = 0;
             accuracy = typistAccuracy;
+            mistyped = false;
         }
     }
 
@@ -102,6 +104,7 @@ public class Typist
         System.out.println("Typist's accuracy is " + typist.getAccuracy());
         typist.setAccuracy(2.5);
         System.out.println("Typist's accuracy is " + typist.getAccuracy());
+        @SuppressWarnings("unused")
         Typist t2 = new Typist('\u2461', "MR_TYPO", 5.0);
 
         // Test Case 5
@@ -217,6 +220,7 @@ public class Typist
         progress = 0;
         burntOut = false;
         burnoutTurns = 0;
+        mistyped = false;
         return;
     }
 
