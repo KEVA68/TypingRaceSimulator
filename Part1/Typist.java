@@ -1,3 +1,5 @@
+package Part1;
+
 /**
  * A typist who participates in a typing race.
  * A typist has characteristics, represented by attributes.
