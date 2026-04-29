@@ -301,7 +301,7 @@ public class TypingRaceFrame extends JFrame
         }
 
         cardLayout.show(mainPanel, "Race Simulation");
-        startRace();
+        startRaceGUI();
         return;
     }
 
@@ -377,7 +377,7 @@ public class TypingRaceFrame extends JFrame
      * turn by turn until one typist completes the full passage.
      *
      */
-    public void startRace()
+    public void startRaceGUI()
     {
         Timer raceTimer = new Timer(200, null);
 
