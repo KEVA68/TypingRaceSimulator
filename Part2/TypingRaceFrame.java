@@ -1,6 +1,7 @@
 import javax.swing.*;
 import java.awt.*;
 import java.lang.Math;
+import java.util.concurrent.TimeUnit;
 import java.io.*;
 
 /**
@@ -18,8 +19,10 @@ public class TypingRaceFrame extends JFrame
 {
     private int passageLength;   // Total characters in the passage to type
     private Typist[] seats;
-    private String passageSize;   // Yet to implement.
+    private String passageSize;
     private String passage;
+    private DifficultyModifiers modifiers;
+    private int turns;
 
     // UI
     private CardLayout cardLayout = new CardLayout();
@@ -61,6 +64,8 @@ public class TypingRaceFrame extends JFrame
         textPanes = new JTextPane[3];
         typistNameLabels = new JLabel[3];
         passageSize = "unknown";
+        modifiers = new DifficultyModifiers();
+        turns = 0;
 
         // Populate some of the cards/panels in the program.
         typistSelectionPanel = populateTypistSelectionPanel(typistSelectionPanel);
@@ -76,44 +81,68 @@ public class TypingRaceFrame extends JFrame
 
         add(mainPanel);
         setTitle("Typing Race Simulator");
-        setSize(1000, 500);
+        setSize(1200, 500);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setVisible(true);
     }
 
 
+    /**
+     * Seat Count and Difficulty Modifiers.
+     * 
+     * @param panel
+     * @return
+     */
     private JPanel populateTypistSelectionPanel(JPanel panel) {
         panel.setLayout(new BorderLayout());
         panel.setBackground(Color.DARK_GRAY); // Grey background box
         
-        JLabel choosePassageMsg = new JLabel("Please select the number of typists wanted (2-6).");
-        choosePassageMsg.setForeground(Color.WHITE); // White text
-        choosePassageMsg.setFont(new Font("Helvetica", 0, 20));
-        choosePassageMsg.setHorizontalAlignment(SwingConstants.CENTER);
-        panel.add(choosePassageMsg, BorderLayout.NORTH);
+        JLabel racePreferencesMsg = new JLabel("Please select your configuration preferences below.");
+        racePreferencesMsg.setForeground(Color.WHITE); // White text
+        racePreferencesMsg.setFont(new Font("Helvetica", 0, 20));
+        racePreferencesMsg.setHorizontalAlignment(SwingConstants.CENTER);
+        panel.add(racePreferencesMsg, BorderLayout.NORTH);
 
-        JPanel typistQuantityEntry = new JPanel();
+        JPanel racePreferencesEntry = new JPanel();
 
+        JPanel typistQuantityPanel = new JPanel();
+        JLabel typistQuantityMsg = new JLabel("Please select the number of typists wanted (2-6).");
         JSlider typistQuantitySlider = new JSlider(2, 6, 3);
         typistQuantitySlider.setPaintTrack(true);
         typistQuantitySlider.setMajorTickSpacing(1);
         typistQuantitySlider.setPaintLabels(true);
-        JButton confirmEntry = new JButton("Confirm Number of Seats");
+        typistQuantityPanel.add(typistQuantityMsg);
+        typistQuantityPanel.add(typistQuantitySlider);
+
+
+        JCheckBox autocorrect = new JCheckBox("Autocorrect");
+        JCheckBox caffeine = new JCheckBox("Caffeine Mode");
+        JCheckBox nightShift = new JCheckBox("Night Shift");
+        JButton confirmEntry = new JButton("Confirm Preferences");
         confirmEntry.setPreferredSize(new Dimension(200, 40));
         confirmEntry.setBackground(Color.DARK_GRAY);
         confirmEntry.setOpaque(true);
 
-        typistQuantityEntry.add(typistQuantitySlider);
-        typistQuantityEntry.add(confirmEntry);
+        racePreferencesEntry.add(typistQuantityPanel);
+        racePreferencesEntry.add(autocorrect);
+        racePreferencesEntry.add(caffeine);
+        racePreferencesEntry.add(nightShift);
+        racePreferencesEntry.add(confirmEntry);
+
         confirmEntry.addActionListener(e -> {
             int userEntry = typistQuantitySlider.getValue();
             seats = new Typist[userEntry];
             textPanes = new JTextPane[userEntry];
             typistNameLabels = new JLabel[userEntry];
+
+            modifiers.setAutocorrect(autocorrect.isSelected());
+            modifiers.setCaffeineMode(caffeine.isSelected());
+            modifiers.setNightShift(nightShift.isSelected());
+
             cardLayout.show(mainPanel, "Passage Size Selection");
         });
         
-        panel.add(typistQuantityEntry, BorderLayout.CENTER);
+        panel.add(racePreferencesEntry, BorderLayout.CENTER);
 
         return panel;
     }
@@ -221,7 +250,7 @@ public class TypingRaceFrame extends JFrame
         ButtonGroup passagesGroup = new ButtonGroup();
 
         for (int i = 0; i < passageList.length; i++) {
-            JRadioButton passage = new JRadioButton(passageList[i]);
+            JRadioButton passage = new JRadioButton("<html>" + passageList[i] + "</html>");
             passageOptions.add(passage);
             passagesGroup.add(passage);
             int passagePosition = i;
@@ -297,7 +326,15 @@ public class TypingRaceFrame extends JFrame
         for (int i = 0; i < seats.length; i++)
         {
             char j = (char) i;
-            addTypist(new Typist(j, typistNames[i], Math.random()), (i+1));
+            double accuracy = Math.random();
+            accuracy *= 1000.0;
+            accuracy = (double) Math.round(accuracy);
+            accuracy /= 1000.0;
+            if (modifiers.getNightShift())
+            {
+                accuracy = accuracy - 0.01;
+            }
+            addTypist(new Typist(j, typistNames[i], accuracy), (i+1));
         }
 
         cardLayout.show(mainPanel, "Race Simulation");
@@ -379,7 +416,7 @@ public class TypingRaceFrame extends JFrame
      */
     public void startRaceGUI()
     {
-        Timer raceTimer = new Timer(200, null);
+        Timer raceTimer = new Timer(100, null);
 
         // Reset all typists to the start of the passage. If any seat is empty, inform user and exit program.
         for (Typist seat : seats) {
@@ -401,6 +438,7 @@ public class TypingRaceFrame extends JFrame
             for (Typist seat : seats) {
                 advanceTypist(seat);
             }
+            turns++;
 
             // Update screen to show current state of the race
             printRace();
@@ -440,6 +478,26 @@ public class TypingRaceFrame extends JFrame
      */
     private void advanceTypist(Typist theTypist)
     {
+        double burnoutModifier = 0.05;
+        if (modifiers.getCaffeineMode() && (turns < 10))
+        {
+            try { // Speed Boost
+                TimeUnit.MILLISECONDS.sleep(0);
+            } catch (Exception e) {}
+        } else if (modifiers.getCaffeineMode())
+        {
+            burnoutModifier = burnoutModifier + burnoutModifier; // double burnout risk
+            try {
+                TimeUnit.MILLISECONDS.sleep(100);
+            } catch (Exception e) {}
+        } else
+        {
+            try {
+                TimeUnit.MILLISECONDS.sleep(100);
+            } catch (Exception e) {}
+        }
+
+
         if (theTypist.isBurntOut())
         {
             // Recovering from burnout — skip this turn
@@ -455,7 +513,7 @@ public class TypingRaceFrame extends JFrame
 
         // Burnout check — pushing too hard increases burnout risk
         // (probability scales with accuracy squared, capped at ~0.05)
-        if (Math.random() < 0.05 * theTypist.getAccuracy() * theTypist.getAccuracy())
+        if (Math.random() < burnoutModifier * theTypist.getAccuracy() * theTypist.getAccuracy())
         {
             theTypist.burnOut(BURNOUT_DURATION);
             double reducedAccuracy = theTypist.getAccuracy() - BURNOUT_ACCURACY_DECREASE;
@@ -464,9 +522,16 @@ public class TypingRaceFrame extends JFrame
         }
 
         // Mistype check — the probability should reflect the typist's accuracy
+        // If autocorrect is on (true), then slideBack amount is halved.
         if (Math.random() < (MISTYPE_BASE_CHANCE * (1.0 - theTypist.getAccuracy())))
         {
-            theTypist.slideBack(SLIDE_BACK_AMOUNT);
+            if (modifiers.getAutocorrect())
+            {
+                theTypist.slideBack(SLIDE_BACK_AMOUNT / 2);
+            } else
+            {
+                theTypist.slideBack(SLIDE_BACK_AMOUNT);
+            }
             theTypist.setMistyped(true);
         }
 
