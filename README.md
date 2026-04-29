@@ -2,27 +2,48 @@
 
 Object Oriented Programming Project — ECS414U
 
+Author: Kartik Jain
+Version: 1.0
+
+This project is 2-part Java application that simulates a typing race. Multiple typists race to complete a passage of text, advancing character by character — or sliding backwards when they mistype.
+
+ It includes a text-based simulation (Part I) and a GUI simulation (Part II).
+
 ## Project Structure
 
 ```
 TypingRaceSimulator/
+├── .git/    # Git repository folder (hidden)
 ├── Part1/    # Textual simulation (Java, command-line)
-└── Part2/    # GUI simulation (to be completed)
+│   ├── Typist.java      # Core typist entity
+│   └── TypingRace.java      # Race simulation engine, Application entry point
+├── Part2/    # GUI simulation (Java Swing)
+│   ├── short.txt     # Contains 4 short passages
+│   ├── medium.txt     # Contains 4 medium passages
+│   ├── long.txt     # Contains 4 long passages
+│   ├── Typist.java      # Typist entity with same logic as Part1 version
+│   └── TypingRaceFrame.java      # Race simulation that extends JFrame
+├── TypingRaceSimulator_Spec.pdf      # The project specification & tasks
+└── README.md      # This file
 ```
+
+## Setup Instructions
+
+- To compile and execute the project, you must have Java Development Kit (JDK) installed and configured in your system path.
+- If you don't have a JDK installed, you can install the latest version from Oracle's website.
 
 ## Part 1 — Textual Simulation
 
 ### How to compile
 
 ```bash
-cd Part1
-javac Typist.java TypingRace.java
+javac Part1/*.java
 ```
 
 ### How to run
 
 The race is started by calling `startRace()` on a `TypingRace` object.
-A simple way to test this is to add a `main` method to `TypingRace`, for example:
+A simple way to test this is to run the TypingRace.java file. The main method in this file currently contains the below code:
 
 ```java
 public static void main(String[] args) {
@@ -37,20 +58,45 @@ public static void main(String[] args) {
 Then run:
 
 ```bash
-java TypingRace
+java Part1/TypingRace
 ```
 
 ## Part 2 — GUI Simulation
 
-To be implemented as part of the coursework. Place all GUI-related source files in this folder. The graphical version is started by calling `startRaceGUI()`.
+### How to compile
+
+```bash
+cd Part2
+javac *.java
+```
+
+### How to run
+
+The graphical version of the race is started by calling `startRaceGUI()` on a `TypingRaceFrame` object.
+A simple way to test this is to run the TypingRaceFrame.java file:
+
+```bash
+java TypingRaceFrame
+```
+
 
 ## Dependencies
 
-- Java Development Kit (JDK) 11 or higher
-- No external libraries required for Part 1
-- Part 2 may use Java Swing (included in standard JDK) or JavaFX
+- Java Development Kit (JDK) 11 or higher (tested with standard ```javac``` / ```java```)
+- No 3rd party libraries required
+- Part 2 uses Java Swing, which is part of standard JDK
 
 ## Notes
 
 - All code should compile and run using standard command-line tools without any IDE-specific configuration.
-- The starter code in Part1 was originally written by Ty Posaurus. It contains known issues — finding and fixing them is part of the coursework.
+- The starter code in Part1 was originally written by Ty Posaurus. It contained known issues — finding and fixing them was part of the coursework.
+- A main() method was added in TypingRace.java for testing purposes.
+
+## Git Usage
+
+- As per the coursework specification, I implemented Git version control from the beginning of the project.
+- The local Git repo is linked to the remote repo on GitHub. Link to GitHub repo: https://github.com/KEVA68/TypingRaceSimulator/tree/main
+- Commits made regularly with descriptive messages.
+- All development of Text-based race simulation was done on the main branch.
+- All development of GUI-based race simulation was done on the gui-development branch and later merged into main branch.
+
