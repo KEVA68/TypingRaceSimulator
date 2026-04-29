@@ -4,7 +4,7 @@
  * New typists can be defined with just a name, symbol and accuracy.
  * Accuracy can only be between 0.0 and 1.0.
  * 
- * Main method only for testing purposes. Not involved in the normal operations of Typist and TypingRace.
+ * No main method as not required in the normal operations of Typist and TypingRaceFrame.
  * Do not run 'java Typist' if want to simulate a typing race. This is just a feeder class.
  *
  *

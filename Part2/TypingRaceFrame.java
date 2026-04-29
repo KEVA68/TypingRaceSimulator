@@ -18,11 +18,11 @@ import java.io.*;
 public class TypingRaceFrame extends JFrame
 {
     private int passageLength;   // Total characters in the passage to type
-    private Typist[] seats;
+    private Typist[] seats;     // Contains all the typists participating in the race
     private String passageSize;
-    private String passage;
-    private DifficultyModifiers modifiers;
-    private int turns;
+    private String passage;    // The passage of text that the typist is progressing through
+    private DifficultyModifiers modifiers;  // Record storing the states of optional modifiers
+    private int turns;  // Number of times advanceTypist() has executed for each typist since the start of the race.
 
     // UI
     private CardLayout cardLayout = new CardLayout();
@@ -33,6 +33,7 @@ public class TypingRaceFrame extends JFrame
     private JPanel passageSelectPanel = new JPanel();
     private JPanel customPassagePanel = new JPanel();
     private JPanel racePanel = new JPanel();
+    // Stores a copy of the text pane used to show the passage being highlighted for each typist. Array will have same length as seats.
     private JTextPane[] textPanes;
     private JLabel[] typistNameLabels;
 
@@ -54,7 +55,8 @@ public class TypingRaceFrame extends JFrame
     }
 
     /**
-     * Constructor. Creates a new window with 3 cards.
+     * Constructor. Creates a new window with 6 cards. 
+     * Note that upon window first rendering, user choses number of typists, overruling the initialisations of the 3 arrays in this method.
      * Initially there are no typists seated.
      * 
      * Contains code to initialise a new window with multiple cards on top of each other.
@@ -91,9 +93,10 @@ public class TypingRaceFrame extends JFrame
 
     /**
      * Seat Count and Difficulty Modifiers.
+     * Populates the typist selection panel to include a slider and 3 checkboxes that each represent a configuration preference.
      * 
-     * @param panel
-     * @return
+     * @param panel the Typist Selection panel, which is empty as a prerequisite.
+     * @return the same panel that was given as an argument, but now populated with a heading message, slider, 3 checkboxes and a submit button. 
      */
     private JPanel populateTypistSelectionPanel(JPanel panel) {
         panel.setLayout(new BorderLayout());
@@ -152,9 +155,10 @@ public class TypingRaceFrame extends JFrame
 
 
     /**
+     * Populates the typist customise panel to include multiple boxes that each represent a new typist needing a name, symbol and accuracy.
      * 
-     * @param panel
-     * @return
+     * @param panel typist customisation panel, which is empty as a prerequisite.
+     * @return the same panel that was given as an argument, but now populated with multiple boxes, each asking for a name, symbol and accuracy.
      */
     @SuppressWarnings("unchecked")
     private JPanel populateTypistCustomisePanel (JPanel panel) {
@@ -233,11 +237,11 @@ public class TypingRaceFrame extends JFrame
 
 
     /**
-     * Populates the passage size selection panel to include 3 buttons that each represent a passage size (short, medium and long).
+     * Populates the passage size selection panel to include 4 buttons that each represent a passage size (short, medium, long and custom).
      * 
      * @param panel the passage size selction panel, which is empty as a prerequisite.
-     * @return the same panel that was given as an argument, but now populated with a heading message and 3 buttons: 
-     * short, medium and long.
+     * @return the same panel that was given as an argument, but now populated with a heading message and 4 buttons: 
+     * short, medium, long and custom.
      */
     private JPanel populateSizeSelectionPanel(JPanel panel) {  
         panel.setLayout(new BorderLayout());
@@ -697,9 +701,9 @@ public class TypingRaceFrame extends JFrame
 
     /**
      * Print the winner's name here and their old and improved accuracy, in a dialog message.
-     * Also prints in ther terminal to provide reassurance that the method works when making changes, 
+     * Also prints in the terminal to provide reassurance that the method works when making changes, 
      * as this is the last method that executes in the program.
-     * Also set improved accuracy of the winner Typist, replacing old accuracy.
+     * Also set the improved accuracy of the winner Typist, replacing old accuracy.
      * 
      * @param winner the Typist who won the race
      */
@@ -714,7 +718,13 @@ public class TypingRaceFrame extends JFrame
         return;
     }
 
-
+    /**
+     * Reads each line from a file with a given file name, and stores each line as a separate element in array.
+     * 
+     * @param filename the file that is to be opened
+     * @return an array of type string where each element is a line from the file
+     * @throws IOException
+     */
     private static String[] getFileAsArray(String filename) throws IOException {
         int numOfLines = 0;
         BufferedReader filereader = new BufferedReader(new FileReader(filename));
