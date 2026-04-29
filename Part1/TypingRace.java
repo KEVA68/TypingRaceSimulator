@@ -11,7 +11,7 @@ import java.lang.Math;
  * two-finger technique". He assured us the code was "basically done".
  * We have found evidence to the contrary.
  *
- * @author TyPosaurus
+ * @author Kartik Jain
  * @version 0.7 (the other 0.3 is left as an exercise for the reader)
  */
 public class TypingRace
