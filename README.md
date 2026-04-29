@@ -20,6 +20,7 @@ TypingRaceSimulator/
 ├── Part2/    # GUI simulation (Java Swing)
 │   ├── short.txt     # Contains 4 short passages
 │   ├── medium.txt     # Contains 4 medium passages
+│   ├── DifficultyModifiers.java     # ADT for optional difficulty modifiers to be applied to race
 │   ├── long.txt     # Contains 4 long passages
 │   ├── Typist.java      # Typist entity with same logic as Part1 version
 │   └── TypingRaceFrame.java      # Race simulation that extends JFrame
