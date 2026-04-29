@@ -28,6 +28,7 @@ public class TypingRaceFrame extends JFrame
     private CardLayout cardLayout = new CardLayout();
     private JPanel mainPanel = new JPanel(cardLayout);
     private JPanel typistSelectionPanel = new JPanel();
+    private JPanel typistCustomisePanel = new JPanel();
     private JPanel passageSizeSelectionPanel = new JPanel();
     private JPanel passageSelectPanel = new JPanel();
     private JPanel customPassagePanel = new JPanel();
@@ -74,6 +75,7 @@ public class TypingRaceFrame extends JFrame
 
         // Add all cards we have to the mainPanel here.
         mainPanel.add(typistSelectionPanel, "Typist Selection");
+        mainPanel.add(typistCustomisePanel, "Typist Customisation");
         mainPanel.add(passageSizeSelectionPanel, "Passage Size Selection");
         mainPanel.add(passageSelectPanel, "Passage Selection");
         mainPanel.add(customPassagePanel, "Custom Passage Editor");
@@ -81,7 +83,7 @@ public class TypingRaceFrame extends JFrame
 
         add(mainPanel);
         setTitle("Typing Race Simulator");
-        setSize(1200, 500);
+        setSize(1250, 500);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setVisible(true);
     }
@@ -139,13 +141,95 @@ public class TypingRaceFrame extends JFrame
             modifiers.setCaffeineMode(caffeine.isSelected());
             modifiers.setNightShift(nightShift.isSelected());
 
-            cardLayout.show(mainPanel, "Passage Size Selection");
+            typistCustomisePanel = populateTypistCustomisePanel(typistCustomisePanel);
+            cardLayout.show(mainPanel, "Typist Customisation");
         });
         
         panel.add(racePreferencesEntry, BorderLayout.CENTER);
 
         return panel;
     }
+
+
+    /**
+     * 
+     * @param panel
+     * @return
+     */
+    @SuppressWarnings("unchecked")
+    private JPanel populateTypistCustomisePanel (JPanel panel) {
+        panel.setLayout(new BorderLayout());
+        panel.setBackground(Color.DARK_GRAY); // Grey background box
+        
+        JLabel racePreferencesMsg = new JLabel("Please create your typists below:");
+        racePreferencesMsg.setForeground(Color.WHITE); // White text
+        racePreferencesMsg.setFont(new Font("Helvetica", 0, 20));
+        racePreferencesMsg.setHorizontalAlignment(SwingConstants.CENTER);
+        panel.add(racePreferencesMsg, BorderLayout.NORTH);
+
+        JPanel customiseEntry = new JPanel(new GridLayout(1, seats.length));
+        JTextField[] names = new JTextField[seats.length];
+        JComboBox<Character>[] symbols = new JComboBox[seats.length];
+        JSlider[] accuracies = new JSlider[seats.length];
+
+        for (int i = 0; i < seats.length; i++) {
+            JPanel newTypistPanel = new JPanel(new GridLayout(4, 1));
+            newTypistPanel.setBorder(BorderFactory.createLineBorder(Color.BLACK));
+            JLabel Identifier = new JLabel("Typist " + (i+1));
+            newTypistPanel.add(Identifier);
+
+            JPanel newTypistName = new JPanel();
+            JLabel EnterNameLabel = new JLabel("Enter new Typist name?");
+            JTextField EnterNameField = new JTextField(10);
+            newTypistName.add(EnterNameLabel);
+            newTypistName.add(EnterNameField);
+            newTypistPanel.add(newTypistName);
+            names[i] = EnterNameField;
+
+            JPanel newTypistSymbol = new JPanel();
+            JLabel ChooseSymbolLabel = new JLabel("Choose Typist Symbol?");
+            Character[] SymbolArray = {'\u2460', '\u2461', '\u2462', '\u2463', '\u2464', '\u2465'};
+            JComboBox<Character> ChooseSymbolField = new JComboBox<>(SymbolArray);
+            newTypistSymbol.add(ChooseSymbolLabel);
+            newTypistSymbol.add(ChooseSymbolField);
+            newTypistPanel.add(newTypistSymbol);
+            symbols[i] = ChooseSymbolField;
+
+            JPanel newTypistAccuracy = new JPanel();
+            JLabel EnterAccuracy = new JLabel("Accuracy calculated?");
+            JSlider AccuracySlider = new JSlider(0, 100);
+            AccuracySlider.setPaintTrack(true);
+            AccuracySlider.setPaintLabels(true);
+            newTypistName.add(EnterAccuracy);
+            newTypistName.add(AccuracySlider);
+            newTypistPanel.add(newTypistAccuracy);
+            accuracies[i] = AccuracySlider;
+
+            customiseEntry.add(newTypistPanel);
+        }
+
+        JButton confirmEntry = new JButton("Confirm Typists");
+        confirmEntry.setPreferredSize(new Dimension(200, 40));
+        confirmEntry.setBackground(Color.ORANGE);
+        confirmEntry.setOpaque(true);
+        panel.add(confirmEntry, BorderLayout.SOUTH);
+
+        confirmEntry.addActionListener(e -> {
+            for (int i = 0; i < seats.length; i++)
+            {
+                char c =((char)symbols[i].getSelectedItem());
+                double accuracy = (double) accuracies[i].getValue();
+                addTypist(new Typist(c , names[i].getText(), accuracy / 100.0), (i+1));
+            }
+
+            cardLayout.show(mainPanel, "Passage Size Selection");
+        });
+        
+        panel.add(customiseEntry, BorderLayout.CENTER);
+
+        return panel;
+}
+
 
 
     /**
@@ -321,20 +405,12 @@ public class TypingRaceFrame extends JFrame
         passage = passages[passagePosition];
         passageLength = passage.length();
 
-        String[] typistNames = {"TURBOFINGERS", "QWERTY_QUEEN", "HUNT_N_PECK", "FAST_THUMBS", "FLYING_HANDS", "LAURA_KENNEDY"};
-
-        for (int i = 0; i < seats.length; i++)
+        if (modifiers.getNightShift())
         {
-            char j = (char) i;
-            double accuracy = Math.random();
-            accuracy *= 1000.0;
-            accuracy = (double) Math.round(accuracy);
-            accuracy /= 1000.0;
-            if (modifiers.getNightShift())
+            for (Typist seat: seats)
             {
-                accuracy = accuracy - 0.01;
+                seat.setAccuracy(seat.getAccuracy() - 0.01);
             }
-            addTypist(new Typist(j, typistNames[i], accuracy), (i+1));
         }
 
         cardLayout.show(mainPanel, "Race Simulation");
@@ -363,7 +439,7 @@ public class TypingRaceFrame extends JFrame
 
         for (int seatNumber = 0; seatNumber < seats.length; seatNumber++)
         {
-            JLabel typistName = new JLabel(seats[seatNumber].getName());
+            JLabel typistName = new JLabel(seats[seatNumber].getSymbol() + " " + seats[seatNumber].getName());
             typistNameLabels[seatNumber] = typistName;
             JTextPane passageTextPane = new JTextPane();
             passageTextPane.setEditable(false);
@@ -601,20 +677,20 @@ public class TypingRaceFrame extends JFrame
     {
         if (theTypist.isBurntOut())
         {
-            label.setText(theTypist.getName()
+            label.setText(theTypist.getSymbol() + " " + theTypist.getName()
                 + " (Accuracy: " + theTypist.getAccuracy() + ")"
                 + " BURNT OUT (" + theTypist.getBurnoutTurnsRemaining() + " turns)");
         }
         else if (theTypist.justMistyped())
         {
-            label.setText(theTypist.getName()
+            label.setText(theTypist.getSymbol() + " " + theTypist.getName()
                 + " (Accuracy: " + theTypist.getAccuracy() + ")"
                 + " ← just mistyped");
             theTypist.setMistyped(false);
         }
         else
         {
-            label.setText(theTypist.getName()
+            label.setText(theTypist.getSymbol() + " " + theTypist.getName()
                 + " (Accuracy: " + theTypist.getAccuracy() + ")");
         }
     }
